@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pydoko"
+version = "1.0.0"
+description = "「pip install したのに ModuleNotFoundError」の原因を調べるツール"
+readme = "README.md"
+requires-python = ">=3.6"
+authors = [{ name = "門王" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://monou-jp.github.io/pydoko/"
+Repository = "https://github.com/monou-jp/pydoko"
+
+[project.scripts]
+pydoko = "pydoko:main"
+
+[tool.setuptools]
+py-modules = ["pydoko"]
