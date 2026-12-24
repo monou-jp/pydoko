@@ -21,6 +21,8 @@ jobs:
         exclude:
           - os: macos-latest   # Apple Silicon 向けの 3.8 は配布されていない
             python: "3.8"
+          - os: ubuntu-latest  # Ubuntu 26.04 向けの 3.8 は配布されていない（3.8 は Windows で確かめる）
+            python: "3.8"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
