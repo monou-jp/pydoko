@@ -1,54 +1,246 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pydoko | 「pip install したのに ModuleNotFoundError」の原因を調べるツール</title><meta name="description" content="入れたはずのライブラリが見つからない。たいていは、pip が別の Python に入れています。pydoko は、パソコンの中の Python をすべて探し、どれに入っているかと、正しいコマンドを表示します。">
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pydoko | pip install したのに ModuleNotFoundError になる原因を調べる</title>
+<meta name="description" content="入れたはずのライブラリが見つからない。たいていは、pip が別の Python に入れています。pydoko はパソコンの中の Python をすべて探し、どれに入っているかと、正しいコマンドを表示します。1ファイル・追加ライブラリ不要。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="pydoko — pip install したのに ModuleNotFoundError の原因を調べる">
+<meta property="og:description" content="パソコンの中の Python をすべて探し、どれにライブラリが入っているかと、正しいコマンドを表示します。">
+<meta property="og:url" content="https://monou-jp.github.io/pydoko/">
+<meta property="og:image" content="https://monou-jp.github.io/pydoko/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <style>
-:root{--ink:#1b2a36;--sub:#526371;--line:#d3dbe2;--soft:#f3f6f8;--key:#0b5c7a}*{box-sizing:border-box}html{scroll-padding-top:1rem}
-body{margin:0;color:var(--ink);background:#fff;font:16px/1.8 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}.w{max-width:72rem;margin:0 auto;padding:0 1.25rem}
-.top{background:var(--key);color:#fff;padding:2.75rem 0 2.25rem}.top h1{margin:0;font:700 2.5rem/1.2 Consolas,Menlo,monospace}.top p{margin:.6rem 0 0;max-width:46em}.top .t{font-size:1.2rem;font-weight:700}.top .meta{font-size:.92rem;opacity:.9}.top nav{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem 1.4rem}.top a{color:#fff}
-.lay{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:2.5rem}.toc{position:sticky;top:1rem;align-self:start;margin-top:3rem;display:flex;flex-direction:column;gap:.35rem;font-size:.95rem}.toc a,main a,footer a{color:var(--key)}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
-h2{font-size:1.45rem;line-height:1.4;margin:3rem 0 .9rem}li{margin:.3rem 0}pre{margin:0;padding:.8rem 1rem;background:#16222c;color:#e8eef3;overflow:auto;border-radius:.45rem;font:.88rem/1.7 Consolas,Menlo,monospace}code{font-family:Consolas,Menlo,monospace}:not(pre)>code{background:var(--soft);padding:.1em .35em;border-radius:.25em;overflow-wrap:anywhere}
-.scroll,.shot{overflow-x:auto}.flow{width:100%;min-width:42rem;display:block}figure{margin:0 0 2rem}figcaption{font-weight:700;margin-bottom:.5rem}.shot img{display:block;max-width:100%;height:auto}
-dl{margin:0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:14rem 1fr;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--line)}dt{font-weight:700}dd{margin:0}.cmds p{margin:0 0 .3rem}.cmds>div{margin-bottom:1.1rem}
-footer{margin-top:4rem!important;padding-top:1.5rem!important;padding-bottom:2.5rem!important;border-top:1px solid var(--line);color:var(--sub)}a:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
-@media(max-width:52rem){.lay{display:block}.toc{position:static;margin-top:1.5rem;flex-direction:row;flex-wrap:wrap;gap:.3rem 1rem}dl div{grid-template-columns:1fr;gap:0}.shot img{max-width:none;width:46rem}.top h1{font-size:2rem}}
-</style></head><body>
-<header class="top"><div class="w"><h1>pydoko</h1><p class="t">「pip install したのに ModuleNotFoundError」の原因を調べるツール</p><p>入れたはずのライブラリが見つからない。たいていは、pip が別の Python に入れています。pydoko は、パソコンの中の Python をすべて探し、どれに入っているかと、正しいコマンドを表示します。</p><p class="meta">Python 3.6 以上 / 1ファイル / 追加のライブラリ不要 / BSD 3-Clause</p><nav><a href="https://github.com/monou-jp/pydoko">GitHub</a><a href="https://raw.githubusercontent.com/monou-jp/pydoko/main/pydoko.py">pydoko.py を開く</a></nav></div></header>
-<div class="w lay"><nav class="toc" aria-label="目次"><a href="#use">こんなときに</a><a href="#flow">使い方の流れ</a><a href="#install">用意するもの</a><a href="#screen">画面の例</a><a href="#feat">機能</a><a href="#cmd">コマンド</a><a href="#notes">注意点</a></nav><main>
-<h2 id="use">こんなときに</h2><ul><li>pip install は成功したのに、実行すると ModuleNotFoundError になる</li><li>Python が何個入っているのか、わからなくなった</li><li>エディタとコマンドで、違う Python が動いている</li><li>教室や職場で、ほかの人の環境を調べてあげたい</li></ul>
-<h2 id="flow">使い方の流れ</h2><div class="scroll"><img class="flow" src="img/flow.svg" alt="聞く（python pydoko.py ライブラリ名） → 見る（どの Python にあり、どれにないか） → 入れる（表示されたコマンドをそのまま実行）"></div>
-<h2 id="install">用意するもの</h2><p>Python 3.6 以上と、<code>pydoko.py</code> の1ファイルだけです。使いたい場所に置いてください。</p><pre class="solo"><code>curl -O https://raw.githubusercontent.com/monou-jp/pydoko/main/pydoko.py</code></pre><p>コマンドとして入れることもできます。</p><pre class="solo"><code>python -m pip install git+https://github.com/monou-jp/pydoko</code></pre>
-<h2 id="screen">画面の例</h2><figure><figcaption>入れたはずのライブラリを調べる</figcaption><div class="shot"><img src="img/ng.png" alt="入れたはずのライブラリを調べるの画面。今この画面で動いている Python
-  /usr/bin/python3.12  3.12.3
+:root{--ink:#1b2a36;--sub:#526371;--line:#d3dbe2;--soft:#f3f6f8;--key:#0b5c7a;--key2:#e8f2f6;--bg:#fff;--warn:#9a6700;--ok:#1a7f37;--ng:#cf222e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#e6edf3;--sub:#9aa8b4;--line:#2d3b48;--soft:#18232d;--key:#5cb8d6;--key2:#132733;--bg:#0f171e;--warn:#e3b341;--ok:#7ee787;--ng:#ff7b72;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.85 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+a{color:var(--key)}a:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.w{max-width:70rem;margin:0 auto;padding:0 1rem}
+code,pre{font-family:Consolas,Menlo,"Cascadia Mono",monospace}
+:not(pre)>code{background:var(--soft);padding:.1em .35em;border-radius:.25em;overflow-wrap:anywhere;font-size:.92em}
+pre{margin:.4rem 0 1rem;padding:.8rem 1rem;background:#16212b;color:#e8eef3;overflow:auto;border-radius:.5rem;font-size:.9rem;line-height:1.7}
+pre .c{color:#8b98a5}
+/* hero */
+.hero{position:relative;color:#fff;background:#0b2a38 url(img/hero.jpg) center/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,26,36,.94) 0%,rgba(6,26,36,.86) 55%,rgba(6,26,36,.55) 100%)}
+.hero .w{position:relative;padding-top:3.5rem;padding-bottom:3rem}
+.hero h1{margin:0;font:700 clamp(2.2rem,6vw,3.4rem)/1.1 Consolas,Menlo,monospace;letter-spacing:.02em}
+.hero .lead{font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:700;margin:.8rem 0 .4rem;line-height:1.5}
+.hero p{max-width:40em;margin:.5rem 0}
+.badges{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 1.4rem;padding:0;list-style:none}
+.badges li{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:.05rem .7rem;font-size:.85rem}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem}
+.btn{display:inline-block;padding:.6rem 1.1rem;border-radius:.45rem;font-weight:700;text-decoration:none}
+.btn.p{background:#f0c14b;color:#1b2a36}.btn.s{border:1px solid rgba(255,255,255,.7);color:#fff}
+.hero pre{max-width:36rem;background:rgba(0,0,0,.45);margin-top:1.4rem}
+.credit{position:absolute;right:.6rem;bottom:.3rem;font-size:.72rem;opacity:.75}.credit a{color:#fff}
+/* layout */
+nav.toc{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav.toc .w{display:flex;gap:1.2rem;overflow-x:auto;white-space:nowrap;padding-top:.55rem;padding-bottom:.55rem;font-size:.93rem}
+nav.toc a{text-decoration:none;color:var(--sub)}nav.toc a:hover{color:var(--key)}
+section{padding:1rem 0 1.5rem}
+h2{font-size:1.55rem;line-height:1.4;margin:2.2rem 0 1rem;padding-left:.7rem;border-left:5px solid var(--key)}
+h3{font-size:1.12rem;margin:1.6rem 0 .5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.card{border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.1rem;background:var(--bg)}
+.card h3{margin:0 0 .3rem;font-size:1.05rem}.card p{margin:0;color:var(--sub);font-size:.95rem}
+.ic{font-size:1.5rem;line-height:1}
+.quote{font-family:Consolas,Menlo,monospace;background:var(--soft);border-radius:.5rem;padding:.9rem 1rem;color:var(--ng);overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+.tbl{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:.6rem .5rem;text-align:left;vertical-align:top}
+th{background:var(--soft);white-space:nowrap}
+td:first-child{font-weight:700;min-width:9rem}
+.figs figure{margin:0 0 2.2rem}
+figcaption{font-weight:700;margin-bottom:.3rem}figcaption span{display:block;font-weight:400;color:var(--sub);font-size:.93rem}
+.shot{overflow-x:auto;border-radius:.6rem}
+.shot img{display:block;max-width:100%;height:auto}
+.diagram{overflow-x:auto;background:#fff;border-radius:.6rem;border:1px solid var(--line)}
+.diagram img{display:block;width:100%;min-width:40rem;height:auto}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-left:2.6rem;margin-bottom:1.2rem}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:.1rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--key);color:var(--bg);font-weight:700;text-align:center;line-height:1.8rem}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem}
+.note{background:var(--key2);border-radius:.5rem;padding:.8rem 1rem;margin:1rem 0}
+.note.warn{background:var(--soft);border-left:4px solid var(--warn)}
+details{border:1px solid var(--line);border-radius:.5rem;padding:.6rem 1rem;margin:.6rem 0}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:.4rem}
+footer{margin-top:3rem;padding:1.5rem 0 2.5rem;border-top:1px solid var(--line);color:var(--sub);font-size:.92rem}
+footer p{margin:.2rem 0}
+@media (max-width:40rem){h2{font-size:1.35rem}.hero .w{padding-top:2.5rem}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="w">
+    <h1>pydoko</h1>
+    <p class="lead">「pip install したのに ModuleNotFoundError」<br>その原因を、10秒で調べます。</p>
+    <p>入れたはずのライブラリが見つからない。たいていは、pip が<strong>別の Python</strong>に入れています。pydoko はパソコンの中の Python をすべて探し、どれに入っているかと、今の Python に確実に入る正しいコマンドを表示します。</p>
+    <ul class="badges"><li>Windows / macOS / Linux</li><li>Python 3.8 以上</li><li>1ファイル</li><li>追加ライブラリ不要</li><li>何もインストールしない</li><li>BSD 3-Clause</li></ul>
+    <div class="cta"><a class="btn p" href="#install">使ってみる</a><a class="btn s" href="https://github.com/monou-jp/pydoko">GitHub</a></div>
+<pre><span class="c"># ダウンロードして、調べたいライブラリ名をつけて実行</span>
+curl -O https://raw.githubusercontent.com/monou-jp/pydoko/main/pydoko.py
+python pydoko.py requests</pre>
+  </div>
+  <p class="credit">Photo: <a href="https://unsplash.com/photos/black-laptop-computer-turned-on-on-table-vpOeXr5wmR4">James Harrison</a> / <a href="https://unsplash.com/">Unsplash</a></p>
+</header>
 
-見つかった Python と、cv2 の有無
-  [ない] /usr/bin/python3.12  3.12.3  ← 今の Python
-  [ある] /usr/bin/python  3.13.18
-         /usr/local/lib/python3.13/dist-packages/cv2/__init__.py（5.0.0.93）
-  [ない] /usr/bin/python3.11  3.11.18
-  [ある] /usr/local/bin/python3  3.13." loading="lazy"></div></figure><figure><figcaption>全体の状態を見る</figcaption><div class="shot"><img src="img/all.png" alt="全体の状態を見るの画面。今この画面で動いている Python
-  /usr/bin/python3.12  3.12.3
+<nav class="toc" aria-label="目次"><div class="w">
+  <a href="#problem">よくある困りごと</a><a href="#solve">解決できること</a><a href="#install">インストール</a><a href="#usage">使い方</a><a href="#screens">画面の例</a><a href="#how">しくみ</a><a href="#options">オプション</a><a href="#faq">よくある質問</a><a href="#safety">安全性</a>
+</div></nav>
 
-pip コマンドの入れ先
-  /usr/bin/pip
-      → Python 3.13  /usr/local/lib/python3.13/dist-packages
+<main class="w">
 
-見つかった Python
-  /usr/bin/python3.12  3.12.3  ← 今の Python
-  /usr/bin/python  3.13.18
-  /usr/bin/python3.11  3.11.18
-  /usr/local/bin/python3  3.13.18
-  /home/you/" loading="lazy"></div></figure><figure><figcaption>自作ファイルが本物を隠している場合</figcaption><div class="shot"><img src="img/shadow.png" alt="自作ファイルが本物を隠している場合の画面。今この画面で動いている Python
-  /usr/bin/python3.12  3.12.3
+<section id="problem">
+<h2>こんなことで困っていませんか</h2>
+<div class="quote">$ pip install requests
+Successfully installed requests-2.32.5
+$ python app.py
+ModuleNotFoundError: No module named 'requests'</div>
+<p>インストールは成功したのに、実行すると「ない」と言われる。Python を学び始めた人が必ずと言っていいほどつまずく問題です。原因の多くは、<strong>パソコンに Python が何個も入っていて、pip と python が別の Python を指している</strong>ことです。</p>
+<div class="grid">
+  <div class="card"><div class="ic">🧩</div><h3>pip は成功するのに動かない</h3><p>pip install は成功するのに、実行すると ModuleNotFoundError。</p></div>
+  <div class="card"><div class="ic">🐍</div><h3>Python が何個あるかわからない</h3><p>公式版、Microsoft Store 版、Anaconda、Homebrew、pyenv、uv……気づけば増えている。</p></div>
+  <div class="card"><div class="ic">🖥️</div><h3>エディタとコマンドで違う</h3><p>VS Code の実行ボタンではエラー、ターミナルでは動く（またはその逆）。</p></div>
+  <div class="card"><div class="ic">🏫</div><h3>人の環境を調べてあげたい</h3><p>授業や社内サポートで、相手のパソコンの状態をすばやく知りたい。</p></div>
+</div>
+</section>
 
-見つかった Python と、random の有無
-  [ある] /usr/bin/python3.12  3.12.3  ← 今の Python
-         /usr/lib/python3.12/random.py
-  [ある] /usr/bin/python  3.13.18
-         /usr/lib/python3.13/random.py
-  [ある] /usr/bin/python3.11  3.11.18
-         /usr/lib/python3.11/r" loading="lazy"></div></figure>
-<h2 id="feat">機能</h2><dl><div><dt>Python を全部探す</dt><dd>PATH、よくある場所、仮想環境、pyenv、conda、py ランチャー</dd></div><div><dt>pip の入れ先</dt><dd>pip コマンドが、どの Python に入れるのかを表示</dd></div><div><dt>正しいコマンド</dt><dd>今の Python に確実に入る形で表示</dd></div><div><dt>名前の違いを補う</dt><dd>cv2 → opencv-python、PIL → Pillow など</dd></div><div><dt>同名ファイルを見つける</dt><dd>random.py のような自作ファイルが、本物を隠していないか</dd></div><div><dt>仮想環境が必要な場合</dt><dd>OS が管理する Python なら、venv を使う手順を案内</dd></div></dl>
-<h2 id="cmd">コマンド</h2><div class="cmds"><div><p>Python と pip の状態を一覧にする</p><pre class="solo"><code>python pydoko.py</code></pre></div><div><p>requests がどこに入っているか調べる</p><pre class="solo"><code>python pydoko.py requests</code></pre></div><div><p>pip の名前でも調べられる</p><pre class="solo"><code>python pydoko.py opencv-python</code></pre></div><div><p>結果を JSON で出す</p><pre class="solo"><code>python pydoko.py cv2 --json</code></pre></div></div>
-<h2>うまく調べるコツ</h2><p><strong>エラーが出たときと同じ方法で実行してください。</strong> エディタの実行ボタンでエラーになるなら、pydoko.py も同じエディタで開いて実行します。違う方法で実行すると、違う Python を調べることになります。</p>
-<h2 id="notes">注意点</h2><ul><li>見つけた Python を1つずつ起動して確かめるため、数が多いと十数秒かかることがあります。</li><li>import できるかどうかは、場所があるかで判断します。ライブラリ自体が壊れている場合はわかりません。</li><li>何もインストールしません。表示されたコマンドは、自分で実行してください。</li></ul>
-</main></div><footer class="w"><p>BSD 3-Clause License / 制作: <a href="https://monou.jp">門王</a></p></footer></body></html>
+<section id="solve">
+<h2>pydoko で解決できること</h2>
+<p>よくある原因を自動で見つけて、日本語で説明し、そのまま貼り付けられるコマンドを出します。</p>
+<div class="tbl"><table>
+<thead><tr><th>よくある原因</th><th>pydoko がすること</th></tr></thead>
+<tbody>
+<tr><td>pip が別の Python に入れている</td><td>pip / pip3 コマンドがどの Python に入れるのかを示し、<code>python -m pip install</code> の形で、今の Python に確実に入るコマンドを出す</td></tr>
+<tr><td>エディタが別の Python を使っている</td><td>パソコン中の Python を並べて、どれに入っていてどれにないかを [ある] / [ない] で表示</td></tr>
+<tr><td>仮想環境を有効にし忘れた</td><td>今のフォルダの <code>venv</code> / <code>.venv</code> も見つけ、「python と打つと別の Python が動く」と注意</td></tr>
+<tr><td>import 名と pip 名が違う</td><td><code>cv2</code> → <code>opencv-python</code>、<code>PIL</code> → <code>Pillow</code> など。pip の名前で聞いても、import 名を自動で調べる</td></tr>
+<tr><td>自作ファイルが本物を隠している</td><td>今のフォルダの <code>random.py</code> や <code>requests.py</code> のような同名ファイルを見つける</td></tr>
+<tr><td>標準ライブラリから外された</td><td><code>distutils</code>・<code>cgi</code>・<code>imghdr</code> など、新しい Python で外されたものと、代わりのパッケージを案内</td></tr>
+<tr><td>OS が管理する Python（PEP 668）</td><td>Ubuntu などで pip が拒否される場合に、venv を作って入れる手順を案内</td></tr>
+<tr><td>壊れたインストール・残骸</td><td>pip には登録されているのに本体がない、消した Python の pip が PATH に残っている、を検出</td></tr>
+<tr><td>python で Microsoft Store が開く</td><td>Windows のアプリ実行エイリアスを見分けて、直し方を案内</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="install">
+<h2>インストール</h2>
+<p>必要なのは Python 3.8 以上だけです。追加のライブラリは使いません。好きな方法を選んでください。</p>
+<div class="tabs">
+<div>
+<h3>A. 1ファイルをダウンロード（おすすめ）</h3>
+<p>調べたいプロジェクトのフォルダに置いて使います。</p>
+<pre><span class="c"># macOS / Linux / Windows (PowerShell・cmd)</span>
+curl -O https://raw.githubusercontent.com/monou-jp/pydoko/main/pydoko.py</pre>
+<p>curl がなければ、<a href="https://raw.githubusercontent.com/monou-jp/pydoko/main/pydoko.py">pydoko.py を開いて</a>「名前を付けて保存」でも大丈夫です。</p>
+</div>
+<div>
+<h3>B. コマンドとして入れる</h3>
+<p>どこからでも <code>pydoko</code> で呼び出せるようになります（この方法は Python 3.9 以上）。</p>
+<pre>python -m pip install git+https://github.com/monou-jp/pydoko
+<span class="c"># または pipx / uv</span>
+pipx install git+https://github.com/monou-jp/pydoko
+uv tool install git+https://github.com/monou-jp/pydoko</pre>
+</div>
+</div>
+<div class="note warn"><strong>大事なこと:</strong> pydoko は「pydoko を起動した Python」を基準に調べます。<strong>エラーが出たときと同じ方法で実行してください。</strong>エディタの実行ボタンでエラーになるなら、pydoko.py もそのエディタで開いて実行ボタンを押します。コマンドとして入れた場合は、<code>--python</code> で調べたい Python を指定できます。</div>
+</section>
+
+<section id="usage">
+<h2>使い方</h2>
+<div class="diagram"><img src="img/flow.svg" alt="使い方の流れ: 1 聞く（エラーが出たのと同じ方法で python pydoko.py ライブラリ名 を実行）→ 2 見る（どの Python にあって、どれにないかを見る）→ 3 入れる（表示されたコマンドをそのまま実行）" width="960" height="180"></div>
+<ol class="steps">
+<li><strong>聞く</strong> — エラーに出た名前をつけて実行します。<code>No module named 'cv2'</code> なら <code>cv2</code> です。
+<pre>python pydoko.py cv2</pre></li>
+<li><strong>見る</strong> — 見つかった Python ごとに [ある] / [ない] が表示されます。「← 今の Python」の行が、今エラーになっている Python です。</li>
+<li><strong>入れる</strong> — 「次のコマンドで、今の Python に入ります」の下のコマンドを、そのままコピーして実行します。終わったら、もう一度 pydoko で [ある] になったか確かめましょう。</li>
+</ol>
+<h3>よく使うコマンド</h3>
+<div class="tbl"><table>
+<thead><tr><th>コマンド</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><code>python pydoko.py</code></td><td>Python・pip・コマンドの向き先を一覧にする（全体の健康診断）</td></tr>
+<tr><td><code>python pydoko.py requests</code></td><td>requests がどの Python に入っているか調べる</td></tr>
+<tr><td><code>python pydoko.py opencv-python</code></td><td>pip の名前でも調べられる（import 名 cv2 を自動で使う）</td></tr>
+<tr><td><code>python pydoko.py numpy pandas</code></td><td>いくつかまとめて調べる</td></tr>
+<tr><td><code>pydoko --python .venv/bin/python flask</code></td><td>指定した Python を「今の Python」として調べる</td></tr>
+<tr><td><code>python pydoko.py cv2 --json</code></td><td>結果を JSON で出す（ほかのツールや CI から使う）</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="screens" class="figs">
+<h2>画面の例</h2>
+<p>以下はすべて実際の実行結果です（ユーザー名などのパスだけ置き換えています）。</p>
+<figure><figcaption>今の Python に入っていない<span>3.15 には pandas がなく、3.13 には入っている。今の Python に入れるコマンドと、すでに入っている Python で動かす方法を表示。</span></figcaption>
+<div class="shot"><img src="img/missing.png" alt="python pydoko.py pandas の結果。今の Python（3.15）には [ない]、3.13 には [ある]。今の Python に入れるコマンドとして C:\Python315\python.exe -m pip install pandas を表示" width="1983" height="1206" loading="lazy"></div></figure>
+<figure><figcaption>仮想環境を有効にし忘れた<span>.venv の Python ではないところに pip で入れていた例。「pip install は別の Python に入れます」と注意が出る。</span></figcaption>
+<div class="shot"><img src="img/venv.png" alt="仮想環境の Python で requests を調べた結果。仮想環境には [ない]、3.14 と 3.13 には [ある]。注意として、python と pip が今とは別の Python を指していると表示" width="2927" height="1454" loading="lazy"></div></figure>
+<figure><figcaption>全体の健康診断<span>python・py・pip がそれぞれどの Python を指すか。Microsoft Store を開くだけの python3 や、Python を消したあとに残った pip も見つける。</span></figcaption>
+<div class="shot"><img src="img/overview.png" alt="引数なしで実行した結果。コマンドの向き先、PATH にある pip とその入れ先、見つかった Python の一覧" width="1870" height="1899" loading="lazy"></div></figure>
+<figure><figcaption>Ubuntu など、OS が管理する Python<span>pip が使えない（PEP 668）環境では、仮想環境を作ってから入れる手順を表示。</span></figcaption>
+<div class="shot"><img src="img/linux.png" alt="Ubuntu で cv2 を調べた結果。OS が管理している Python のため、python3 -m venv venv と venv/bin/python -m pip install opencv-python を表示" width="1498" height="1008" loading="lazy"></div></figure>
+<figure><figcaption>自作ファイルが本物を隠している<span>今のフォルダの random.py が、標準ライブラリの random の代わりに読み込まれてしまう例。</span></figcaption>
+<div class="shot"><img src="img/shadow.png" alt="random を調べた結果。今のフォルダに同じ名前のファイル random.py があると注意" width="1983" height="1404" loading="lazy"></div></figure>
+</section>
+
+<section id="how">
+<h2>しくみ</h2>
+<div class="diagram"><img src="img/how.svg" alt="pydoko のしくみ。① PATH・py ランチャー・よくある場所・仮想環境から Python を集める。② それぞれを起動して版・場所・ライブラリの有無を確かめ、pip の #! から入れ先を読む。③ 今の Python と比べて、原因と正しいコマンドを出す" width="960" height="330" loading="lazy"></div>
+<ul>
+<li>見つけた Python を並列で起動し、<code>importlib</code> でライブラリの<strong>場所だけ</strong>を探します。ライブラリを import しないので、ライブラリのコードは動きません。</li>
+<li>pip の入れ先は、pip を実行せず、<code>pip</code> / <code>pip.exe</code> の先頭に書かれた <code>#!</code>（使う Python）を読んで判断します。</li>
+<li>探す場所: PATH、Windows の py ランチャー、<code>C:\PythonXX</code>・<code>%LOCALAPPDATA%\Programs\Python</code>、Homebrew・MacPorts・python.org 版、pyenv / pyenv-win、conda（Anaconda・Miniconda・Miniforge）、uv、asdf、mise、有効な仮想環境（<code>VIRTUAL_ENV</code> / <code>CONDA_PREFIX</code>）、今のフォルダと2つ上までの <code>venv</code> / <code>.venv</code> / <code>env</code>。</li>
+</ul>
+</section>
+
+<section id="options">
+<h2>オプション</h2>
+<div class="tbl"><table>
+<thead><tr><th>指定</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><code>ライブラリ名 …</code></td><td>調べるライブラリ。import の名前でも pip の名前でもよい。いくつでも並べられる</td></tr>
+<tr><td><code>--python PATH</code></td><td>「今の Python」として調べる Python（エディタが使う Python など）。<code>python3.12</code> のようなコマンド名も可</td></tr>
+<tr><td><code>--no-local</code></td><td>今のフォルダとその上にある venv / .venv / env を調べない</td></tr>
+<tr><td><code>--json</code></td><td>結果を JSON で出す</td></tr>
+<tr><td><code>--no-color</code></td><td>色をつけない（環境変数 <code>NO_COLOR</code> でも同じ。<code>FORCE_COLOR</code> で常に色をつける）</td></tr>
+<tr><td><code>--version</code> / <code>--help</code></td><td>版 / 使い方を表示</td></tr>
+</tbody></table></div>
+<h3>終了コード</h3>
+<p><code>0</code> = 今の Python に全部入っている　<code>1</code> = 入っていないものがある　<code>2</code> = 指定の間違い・調べられない</p>
+<p>CI やセットアップ用のスクリプトで「必要なライブラリがそろっているか」の確認にも使えます。</p>
+<pre>python pydoko.py numpy pandas --no-local --no-color || echo "足りないライブラリがあります"</pre>
+</section>
+
+<section id="faq">
+<h2>よくある質問</h2>
+<details><summary>pydoko はライブラリを入れてくれますか？</summary><p>いいえ。pydoko は調べるだけで、何もインストール・変更しません。表示されたコマンドを、内容を確かめてから自分で実行してください。</p></details>
+<details><summary>[ある] なのに、まだエラーになります</summary><p>エディタやバッチファイルが、pydoko を動かしたのとは別の Python を使っています。エディタの Python の設定（VS Code なら「Python: Select Interpreter」）で、「← 今の Python」と表示された Python を選んでください。または、エディタの実行ボタンで pydoko.py を実行して確かめてください。</p></details>
+<details><summary>Jupyter Notebook でエラーになります</summary><p>ノートブックの <code>!python</code> は、カーネルとは別の Python のことがあります。セルで <code>import sys</code> のあと <code>!{sys.executable} pydoko.py ライブラリ名</code> と実行すると、カーネルの Python で調べられます。入れるときはセルで <code>%pip install ライブラリ名</code> を使うと、カーネルの Python に入ります。</p></details>
+<details><summary>時間がかかります</summary><p>見つけた Python を1つずつ起動して確かめるため、Python が多いと数秒かかります（並列で調べています）。初回はウイルス対策ソフトの検査で遅くなることもあります。</p></details>
+<details><summary>import できるかどうかを本当に確かめていますか？</summary><p>場所があるかどうかで判断しています（ライブラリのコードを動かさないため）。ライブラリ自体が壊れている、必要な DLL がないなどの理由で import に失敗する場合は、わからないことがあります。</p></details>
+<details><summary>Python 3.6 / 3.7 や Python 2 は？</summary><p>pydoko 自体は Python 3.8 以上で動かしてください。古い Python は、見つかれば一覧に出ます（Python 2 は調べられません）。</p></details>
+</section>
+
+<section id="safety">
+<h2>安全性について</h2>
+<ul>
+<li>何もインストール・変更・送信しません。ネットワークにもつなぎません。</li>
+<li>調べるために、見つけた Python を起動します。今のフォルダとその上にある <code>venv</code> / <code>.venv</code> / <code>env</code>（<code>pyvenv.cfg</code> があるもの）も起動するため、<strong>信頼できないフォルダ（ダウンロードしたばかりのリポジトリなど）では <code>--no-local</code> をつけて</strong>実行してください。</li>
+<li>今のフォルダにある <code>json.py</code> などの自作ファイルは、pydoko 自身にも、調べる側の Python にも読み込まれないようにしています。</li>
+<li>問題を見つけたら <a href="https://github.com/monou-jp/pydoko/blob/main/SECURITY.md">SECURITY.md</a> の方法で連絡してください。</li>
+</ul>
+</section>
+
+</main>
+<footer><div class="w">
+<p><a href="https://github.com/monou-jp/pydoko">GitHub</a> ・ <a href="https://github.com/monou-jp/pydoko/blob/main/CHANGELOG.md">変更履歴</a> ・ <a href="https://github.com/monou-jp/pydoko/issues">不具合の報告・要望</a></p>
+<p>BSD 3-Clause License / 制作: <a href="https://monou.jp">門王</a></p>
+<p>写真: <a href="https://unsplash.com/@jstrippa">James Harrison</a>（<a href="https://unsplash.com/license">Unsplash License</a>）</p>
+</div></footer>
+</body>
+</html>

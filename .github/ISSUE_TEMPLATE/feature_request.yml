@@ -1,0 +1,15 @@
+name: 要望
+description: 新しい機能や、見つけてほしい原因・Python の場所など
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること
+      description: どんな場面で、何に困っているか
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: こうなるとよい

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使い方の説明ページ
+    url: https://monou-jp.github.io/pydoko/
+    about: 使い方・よくある質問はこちら
+  - name: セキュリティの問題
+    url: https://github.com/monou-jp/pydoko/security/advisories/new
+    about: セキュリティに関わる問題は、非公開で連絡してください

@@ -1,22 +1,42 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pydoko"
-version = "1.0.0"
+dynamic = ["version"]
 description = "「pip install したのに ModuleNotFoundError」の原因を調べるツール"
 readme = "README.md"
-requires-python = ">=3.6"
+requires-python = ">=3.9"  # pydoko.py を直接使うなら 3.8 でも動く
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [{ name = "門王" }]
+keywords = ["pip", "ModuleNotFoundError", "python", "virtualenv", "venv", "troubleshooting", "diagnostics"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Natural Language :: Japanese",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Debuggers",
+    "Topic :: Utilities",
+]
 dependencies = []
 
 [project.urls]
 Homepage = "https://monou-jp.github.io/pydoko/"
 Repository = "https://github.com/monou-jp/pydoko"
+Issues = "https://github.com/monou-jp/pydoko/issues"
+Changelog = "https://github.com/monou-jp/pydoko/blob/main/CHANGELOG.md"
 
 [project.scripts]
 pydoko = "pydoko:main"
 
 [tool.setuptools]
 py-modules = ["pydoko"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pydoko.__version__" }

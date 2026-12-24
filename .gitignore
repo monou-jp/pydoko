@@ -1,9 +1,54 @@
+# Python
 __pycache__/
-*.pyc
-.idea/
-.vscode/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# ビルド・配布
+build/
+dist/
+wheels/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+
+# 仮想環境
 venv/
 .venv/
-dist/
-build/
-*.egg-info/
+env/
+ENV/
+.python-version
+
+# テスト・解析
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+.pyre/
+
+# エディタ・IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ローカル設定・秘密情報
+.env
+.env.*
+*.local
+.claude/

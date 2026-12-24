@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif">
+<title id="t">pydoko のしくみ</title>
+<desc id="d">PATH・よくある場所・仮想環境から Python を集め、1つずつ起動して場所とライブラリの有無を調べる。pip と python コマンドの向き先は、ファイルの先頭の #! から読む。最後に、今の Python と比べて、原因と正しいコマンドを出す。</desc>
+<rect width="960" height="330" fill="#fff"/>
+<g font-size="15" fill="#1b2a36">
+<rect x="10" y="20" width="250" height="290" rx="10" fill="#f3f6f8" stroke="#d3dbe2"/>
+<text x="30" y="52" font-size="17" font-weight="700">① 集める</text>
+<text x="30" y="88">PATH の python / python3</text>
+<text x="30" y="116">py ランチャー（Windows）</text>
+<text x="30" y="144">よくある場所</text>
+<text x="44" y="168" font-size="13" fill="#526371">公式版・Homebrew・pyenv</text>
+<text x="44" y="188" font-size="13" fill="#526371">conda・uv・asdf・mise</text>
+<text x="30" y="218">有効な仮想環境</text>
+<text x="30" y="246">今のフォルダの venv</text>
+<text x="44" y="270" font-size="13" fill="#526371">pyvenv.cfg があるものだけ</text>
+<text x="44" y="290" font-size="13" fill="#526371">--no-local で調べない</text>
+
+<rect x="355" y="20" width="250" height="140" rx="10" fill="#eef5f8" stroke="#0b5c7a" stroke-width="1.5"/>
+<text x="375" y="52" font-size="17" font-weight="700">② 1つずつ確かめる</text>
+<text x="375" y="84">版・場所・仮想環境か</text>
+<text x="375" y="110">ライブラリがどこにあるか</text>
+<text x="375" y="136" font-size="13" fill="#526371">場所を探すだけ。import しない</text>
+
+<rect x="355" y="180" width="250" height="130" rx="10" fill="#eef5f8" stroke="#0b5c7a" stroke-width="1.5"/>
+<text x="375" y="212" font-size="17" font-weight="700">② コマンドの向き先</text>
+<text x="375" y="244">pip / pip3 の #! を読む</text>
+<text x="375" y="270">python と打つと動く Python</text>
+<text x="375" y="294" font-size="13" fill="#526371">pip 自体は実行しない</text>
+
+<rect x="700" y="20" width="250" height="290" rx="10" fill="#0b5c7a"/>
+<g fill="#fff">
+<text x="720" y="52" font-size="17" font-weight="700">③ 比べて伝える</text>
+<text x="720" y="88">今の Python にあるか</text>
+<text x="720" y="116">ほかの Python にあるか</text>
+<text x="720" y="144">pip の入れ先は同じか</text>
+<text x="720" y="172">同じ名前の自作ファイル</text>
+<text x="720" y="200">外された標準ライブラリ</text>
+<text x="720" y="228">OS 管理の Python か</text>
+<text x="720" y="270" font-weight="700">→ 原因と、正しいコマンド</text>
+</g>
+</g>
+<g fill="none" stroke="#0b5c7a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M268 90h78m-9-8l9 8l-9 8"/><path d="M268 245h78m-9-8l9 8l-9 8"/>
+<path d="M613 90h78m-9-8l9 8l-9 8"/><path d="M613 245h78m-9-8l9 8l-9 8"/>
+</g>
+</svg>
